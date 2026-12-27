@@ -66,8 +66,8 @@ When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node b
 
 **Undo a change:** revert it on `main`. For an immediate fix, run `nixos-rebuild switch --rollback` on the Mac, but the next hourly run applies `main` again. If it won't boot, pick an older generation in the boot menu.
 
-**Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
+**Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. The Mac reboots by itself when an update needs it, such as for a new kernel.
 
 **Use the exit node:** pick `intel-mac-server` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=intel-mac-server`, and `tailscale set --exit-node=` to stop.
 
-**Use Rex:** the server starts at boot and is at `https://intel-mac-server.<your tailnet>.ts.net:7297` for your Tailscale devices. Add that address as a host in the Rex app on your phone, or on your laptop with `rex hosts add intel-mac-server <address>`. Anyone your Tailscale policy lets reach the Mac gets a root shell this way. Upgrades leave Rex running the old version, because a restart ends its sessions. Run `systemctl --user restart rex` on the Mac when you want the new one.
+**Use Rex:** the server starts at boot and is at `https://intel-mac-server.<your tailnet>.ts.net:7297` for your Tailscale devices. Add that address as a host in the Rex app on your phone, or on your laptop with `rex hosts add intel-mac-server <address>`. Anyone your Tailscale policy lets reach the Mac gets a root shell this way. An upgrade that changes Rex restarts it, which ends whatever is running in its sessions.
