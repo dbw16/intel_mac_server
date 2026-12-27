@@ -17,10 +17,11 @@ in
     extraUpFlags = [
       "--ssh"
       "--advertise-tags=tag:server"
-      # This machine may serve DNS to the tailnet, so it must not depend on
-      # the tailnet for its own.
-      "--accept-dns=false"
+      # Has to be approved in Tailscale too, see the README.
+      "--advertise-exit-node"
     ];
+    # Turns on the IP forwarding an exit node needs.
+    useRoutingFeatures = "server";
   };
 
   networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];

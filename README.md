@@ -6,7 +6,7 @@ An Intel MacBook running as a headless home server. The whole machine is defined
 | --- | --- |
 | `flake.nix` | Entry point: the server, the installer ISO, tests and dev shell |
 | `hosts/macbook/` | This Mac only: hostname, disk layout, hardware, boot loader |
-| `modules/` | What the server does: SSH, Tailscale, AdGuard Home, lid behaviour, auto-upgrade |
+| `modules/` | What the server does: SSH, Tailscale exit node, lid behaviour, auto-upgrade |
 | `installer/iso.nix` | Installer that accepts your SSH key, so nothing is typed on the Mac |
 | `keys/authorized_keys` | Public SSH keys that can log in as root |
 | `secrets/`, `.sops.yaml` | Encrypted secrets and who can decrypt them |
@@ -21,11 +21,12 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 1. Add your public SSH key to `keys/authorized_keys`.
 2. Run `age-keygen -o ~/.config/sops/age/keys.txt` (create the folder first). On macOS, sops looks in `~/Library/Application Support/sops/age/keys.txt` instead. Put the public key it prints in `.sops.yaml` as `admin`.
 3. Run `scripts/generate-host-key.sh` and follow what it prints. It gives you the `macbook` key for `.sops.yaml` and a read-only deploy key for GitHub. The Mac needs the deploy key because this repo is private.
-4. In the [Tailscale policy file](https://login.tailscale.com/admin/acls/file), define the tag and allow SSH to it. Merge this into what you already have:
+4. In the [Tailscale policy file](https://login.tailscale.com/admin/acls/file), define the tag, allow SSH to it, and approve it as an exit node. Merge this into what you already have:
 
    ```json
    {
      "tagOwners": { "tag:server": ["autogroup:admin"] },
+     "autoApprovers": { "exitNode": ["tag:server"] },
      "ssh": [
        {
          "action": "accept",
@@ -74,7 +75,7 @@ When it finishes, the Mac reboots into the server. Remove the USB stick, then tr
 
 **Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
 
-**AdGuard Home:** the web UI is at `http://macbook:3000`, for tailnet devices only and with no login. Change its settings in `modules/adguard.nix`, because edits in the UI are lost on restart. To use it for your whole tailnet, add the Mac's Tailscale IP as a nameserver in the [Tailscale DNS settings](https://login.tailscale.com/admin/dns).
+**Use the exit node:** pick `macbook` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=macbook`, and `tailscale set --exit-node=` to stop.
 
 ## T2 Macs
 
