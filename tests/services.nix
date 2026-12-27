@@ -156,7 +156,7 @@ in
         assert "theme=robbyrussell" in screen, "not in zsh with Oh My Zsh"
         assert "/run/current-system/sw/bin/git" in screen, "PATH is wrong"
         # The session is in the boot-time server, not one that SSH started.
-        server.succeed("systemctl --user -M root@ show -P MainPID rex | grep -x $(pgrep -f 'rex server run')")
+        server.succeed("systemctl --user -M root@ show -P MainPID rex | grep -x $(pgrep -fx '[^ ]*/bin/rex server run .*')")
 
     with subtest("closing the lid does nothing and sleep is disabled"):
         server.succeed("busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep ignore")
