@@ -5,7 +5,7 @@
     ../../modules
   ];
 
-  networking.hostName = "macbook";
+  networking.hostName = "intel-mac-server";
   time.timeZone = "Europe/Dublin";
 
   # The NixOS release this machine was first installed with. It controls the

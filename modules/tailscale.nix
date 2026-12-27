@@ -17,5 +17,10 @@
     RestartSec = "30s";
   };
 
+  # NixOS only applies a new hostname on reboot, and tailscaled only reads it when
+  # it starts. Do both on a switch, so a rename reaches Tailscale by itself.
+  system.activationScripts.hostname = "echo ${config.networking.hostName} > /proc/sys/kernel/hostname";
+  systemd.services.tailscaled.restartTriggers = [ config.networking.hostName ];
+
   networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
 }
