@@ -19,15 +19,6 @@ in
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "prohibit-password";
     };
-
-    # One pre-generated key (scripts/generate-host-key.sh). It identifies the
-    # host, decrypts the sops secrets and is the GitHub deploy key.
-    hostKeys = [
-      {
-        type = "ed25519";
-        path = "/etc/ssh/ssh_host_ed25519_key";
-      }
-    ];
   };
 
   users.users.root.openssh.authorizedKeys.keyFiles = [ keyFile ];

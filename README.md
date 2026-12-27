@@ -4,42 +4,35 @@ A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine 
 
 | Path | What it is |
 | --- | --- |
-| `flake.nix` | Entry point: the server, the installer ISO, tests and dev shell |
+| `flake.nix` | Entry point: the server, the installer ISO and tests |
 | `hosts/macbook/` | This Mac only: hostname, disk layout, hardware, boot loader |
-| `modules/` | What the server does: SSH, Tailscale exit node, lid behaviour, auto-upgrade |
+| `modules/` | What the server does: SSH, Tailscale exit node, `.local` name, lid behaviour, auto-upgrade |
 | `installer/iso.nix` | Installer that accepts your SSH key, so nothing is typed on the Mac |
 | `keys/authorized_keys` | Public SSH keys that can log in as root |
-| `secrets/`, `.sops.yaml` | Encrypted secrets and who can decrypt them |
 | `tests/services.nix` | VM test of the services, run by CI |
 
 ## First install
 
-You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and a USB-C Ethernet adapter for the Mac. Run the commands from `nix develop`, which provides all the tools.
+You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and a USB-C Ethernet adapter for the Mac.
 
-### 1. Fill in the placeholders
+### 1. Set up your keys
 
-1. Add your public SSH key to `keys/authorized_keys`.
-2. Run `age-keygen -o ~/.config/sops/age/keys.txt` (create the folder first). On macOS, sops looks in `~/Library/Application Support/sops/age/keys.txt` instead. Put the public key it prints in `.sops.yaml` as `admin`.
-3. Run `scripts/generate-host-key.sh` and follow what it prints. It gives you the `macbook` key for `.sops.yaml` and a read-only deploy key for GitHub. The Mac needs the deploy key because this repo is private.
-4. In the [Tailscale policy file](https://login.tailscale.com/admin/acls/file), define the tag, allow SSH to it, and approve it as an exit node. Merge this into what you already have:
+1. Put your public SSH key in `keys/authorized_keys` and merge it to `main`. Then add this to `~/.ssh/config` on your laptop, so SSH and the install script use that key:
 
-   ```json
-   {
-     "tagOwners": { "tag:server": ["autogroup:admin"] },
-     "autoApprovers": { "exitNode": ["tag:server"] },
-     "ssh": [
-       {
-         "action": "accept",
-         "src": ["autogroup:admin"],
-         "dst": ["tag:server"],
-         "users": ["root"]
-       }
-     ]
-   }
+   ```
+   Host macbook macbook.local macbook-installer.local
+     User root
+     IdentityFile ~/.ssh/home_nix_server
    ```
 
-5. Create a [Tailscale auth key](https://login.tailscale.com/admin/settings/keys) that is pre-approved and tagged `tag:server`, then store it as described in [secrets/README.md](secrets/README.md).
-6. Commit and merge to `main`.
+2. Add these entries to your [Tailscale policy](https://login.tailscale.com/admin/acls/file):
+
+   ```json
+   "tagOwners": { "tag:mac-intel-server": ["autogroup:admin"] },
+   "autoApprovers": { "exitNode": ["tag:mac-intel-server"] },
+   ```
+
+3. Create a [Tailscale auth key](https://login.tailscale.com/admin/settings/keys) with the tag `tag:mac-intel-server`, not reusable and not ephemeral. If you see a pre-approved option, turn it on. Never commit the key: this repo is public.
 
 ### 2. Prepare the Mac
 
@@ -61,9 +54,9 @@ After a minute or two, `ssh root@macbook-installer.local` should work from your 
 scripts/install.sh
 ```
 
-It lists the Mac's disks and asks before it erases anything. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
+It lists the Mac's disks, asks before it erases anything, and asks for the Tailscale auth key. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
 
-When it finishes, the Mac reboots into the server. Remove the USB stick, then try `ssh root@macbook` over Tailscale.
+When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node by itself, and `ssh root@macbook` works from any of your Tailscale devices.
 
 ## Day to day
 

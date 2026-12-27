@@ -1,5 +1,5 @@
 # An Apple silicon Mac can't build an x86 Linux ISO, so build it here and attach it
-# to a release. Workflow artifacts would eat the storage quota for private repos.
+# to a release.
 name: Installer ISO
 
 on:

@@ -8,11 +8,6 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -20,7 +15,6 @@
       self,
       nixpkgs,
       disko,
-      sops-nix,
     }:
     let
       inherit (nixpkgs) lib;
@@ -43,7 +37,6 @@
         macbook = lib.nixosSystem {
           modules = [
             disko.nixosModules.disko
-            sops-nix.nixosModules.sops
             ./hosts/macbook
           ];
         };
@@ -64,23 +57,8 @@
         install = self.nixosConfigurations.macbook.config.system.build.installTest;
 
         # Boots the server modules in a VM and checks the services come up.
-        services = serverPkgs.testers.runNixOSTest {
-          imports = [ ./tests/services.nix ];
-          node.specialArgs = { inherit sops-nix; };
-        };
+        services = serverPkgs.testers.runNixOSTest ./tests/services.nix;
       };
-
-      devShells = forEachDevSystem (pkgs: {
-        default = pkgs.mkShellNoCC {
-          packages = with pkgs; [
-            age
-            nixos-anywhere
-            openssh
-            sops
-            ssh-to-age
-          ];
-        };
-      });
 
       formatter = forEachDevSystem (pkgs: pkgs.nixfmt-tree);
     };
