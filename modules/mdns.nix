@@ -8,4 +8,8 @@
       publish-addresses = true;
     };
   };
+
+  # A network change tells avahi to reload. If that lands while it is still
+  # starting, avahi exits instead, and systemd counts it as a normal stop.
+  systemd.services.avahi-daemon.serviceConfig.Restart = "always";
 }

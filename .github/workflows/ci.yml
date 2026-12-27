@@ -11,6 +11,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Normally takes about 3 minutes.
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32

@@ -8,6 +8,12 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Terminal multiplexer. Not the `rex` in nixpkgs, which is unrelated.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -15,6 +21,7 @@
       self,
       nixpkgs,
       disko,
+      rex,
     }:
     let
       inherit (nixpkgs) lib;
@@ -35,6 +42,7 @@
     {
       nixosConfigurations = {
         macbook = lib.nixosSystem {
+          specialArgs = { inherit rex; };
           modules = [
             disko.nixosModules.disko
             ./hosts/macbook
@@ -57,7 +65,10 @@
         install = self.nixosConfigurations.macbook.config.system.build.installTest;
 
         # Boots the server modules in a VM and checks the services come up.
-        services = serverPkgs.testers.runNixOSTest ./tests/services.nix;
+        services = serverPkgs.testers.runNixOSTest {
+          imports = [ ./tests/services.nix ];
+          node.specialArgs = { inherit rex; };
+        };
       };
 
       formatter = forEachDevSystem (pkgs: pkgs.nixfmt-tree);
