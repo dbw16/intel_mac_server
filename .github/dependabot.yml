@@ -1,6 +1,7 @@
 version: 2
 updates:
-  # Security fixes for the server arrive as flake.lock updates, so merge these.
+  # Security fixes for the server arrive as flake.lock updates. CI merges
+  # these when it passes.
   - package-ecosystem: nix
     directory: /
     schedule:
