@@ -43,13 +43,9 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 
 ### 2. Prepare the Mac
 
-The Mac is a 13-inch 2017 MacBook Pro with two USB-C ports (`MacBookPro14,1`). It has no T2 chip, so it starts from USB without any security changes. You don't need the macOS password.
+Installing erases everything on it, so copy off any files worth keeping.
 
-**Check for a firmware password first.** Hold Option while turning the Mac on. If you see a list of disks, you're fine. If you see a padlock and a password box, whoever set that password has to enter it. If it's lost, [Apple can remove it](https://support.apple.com/102384), but wants the original receipt.
-
-**Installing erases macOS and every file on the Mac.** Copy off anything worth keeping first.
-
-It has two USB-C ports, but installing needs three things plugged in: power, Ethernet and the USB stick. Use a USB-C hub, or charge the Mac fully and install on battery. Afterwards, power and Ethernet fill both ports.
+It needs power, Ethernet and the USB stick at once, but only has two USB-C ports. Use a hub, or charge it fully and install on battery.
 
 ### 3. Boot the installer
 
@@ -65,7 +61,7 @@ After a minute or two, `ssh root@macbook-installer.local` should work from your 
 scripts/install.sh
 ```
 
-It lists the Mac's disks and asks before it erases anything. If the disk name is wrong, fix it in `hosts/macbook/disk.nix`. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
+It lists the Mac's disks and asks before it erases anything. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
 
 When it finishes, the Mac reboots into the server. Remove the USB stick, then try `ssh root@macbook` over Tailscale.
 
