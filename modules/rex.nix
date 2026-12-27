@@ -1,8 +1,16 @@
-# Rex server for root, started at boot. Connect to it over SSH with
-# `rex -S ssh://root@<hostname>`, so it needs no listener or key of its own.
-{ pkgs, rex, ... }:
+# Rex server for root, started at boot. Your Tailscale devices reach it at
+# https://<hostname>.<tailnet>.ts.net:7297, through the Mac's own Tailscale
+# connection, so it needs no key or tailnet device of its own.
+{
+  config,
+  pkgs,
+  rex,
+  ...
+}:
 let
   package = rex.packages.${pkgs.stdenv.hostPlatform.system}.rex;
+  tailscale = "${config.services.tailscale.package}/bin/tailscale";
+  socket = "/run/user/0/rex/tailscale-serve.sock";
 in
 {
   environment.systemPackages = [ package ];
@@ -34,7 +42,10 @@ in
 
     serviceConfig = {
       Type = "notify";
-      ExecStart = "${package}/bin/rex server run --log-format text";
+      # A tagged machine has no owner for Rex to check callers against, so let in
+      # everyone Tailscale identifies. They get root, so the Tailscale policy
+      # decides who that is.
+      ExecStart = "${package}/bin/rex server run --log-format text --extra-listen tailnet-serve://${socket} --tailnet-allow-identified";
       Restart = "on-failure";
       RestartSec = "5s";
       # Let the server save its sessions before their programs are stopped.
@@ -44,6 +55,31 @@ in
       OOMPolicy = "continue";
       Delegate = true;
       DelegateSubgroup = "server";
+    };
+  };
+
+  # Based on the unit in Rex's NixOS module.
+  systemd.services.rex-tailscale-serve = {
+    description = "Serve Rex to the tailnet";
+    after = [
+      "tailscaled.service"
+      "user@0.service"
+    ];
+    requires = [ "tailscaled.service" ];
+    wants = [ "user@0.service" ];
+    wantedBy = [ "multi-user.target" ];
+    script = ''
+      ${tailscale} wait
+      # Not 443, so that stays free for a web server.
+      ${tailscale} serve --bg --https=7297 unix:${socket}
+    '';
+    serviceConfig = {
+      # Not oneshot, which would hold up booting until Tailscale connects.
+      Type = "exec";
+      RemainAfterExit = true;
+      ExecStop = "${tailscale} serve --https=7297 off";
+      Restart = "on-failure";
+      RestartSec = "5s";
     };
   };
 }

@@ -26,6 +26,11 @@ in
       security.pki.certificateFiles = [ "${cert}/cert.pem" ];
       # Held back until the test has made an auth key.
       systemd.services.tailscaled-autoconnect.wantedBy = lib.mkForce [ ];
+      # Headscale can't issue the certificate that HTTPS needs.
+      systemd.services.rex-tailscale-serve.script = lib.mkForce ''
+        ${pkgs.tailscale}/bin/tailscale wait
+        ${pkgs.tailscale}/bin/tailscale serve --bg --http=7297 unix:/run/user/0/rex/tailscale-serve.sock
+      '';
 
       environment.systemPackages = [ pkgs.netcat ];
       virtualisation.memorySize = 2048;
@@ -38,6 +43,9 @@ in
         enable = true;
         nssmdns4 = true;
       };
+      # Joins the tailnet as a person's device, like a phone.
+      services.tailscale.enable = true;
+      security.pki.certificateFiles = [ "${cert}/cert.pem" ];
       environment.systemPackages = [
         pkgs.netcat
         rex.packages.${pkgs.stdenv.hostPlatform.system}.rex
@@ -163,6 +171,16 @@ in
         assert "/run/current-system/sw/bin/git" in screen, "PATH is wrong"
         # The session is in the boot-time server, not one that SSH started.
         server.succeed("systemctl --user -M root@ show -P MainPID rex | grep -x $(pgrep -fx '[^ ]*/bin/rex server run .*')")
+
+    with subtest("Rex is reachable from a personal Tailscale device, without SSH"):
+        key = headscale.succeed("headscale preauthkeys -u 1 create").strip()
+        lan.succeed(f"tailscale up --login-server=${headscaleUrl} --auth-key={key}")
+        server.wait_for_unit("rex-tailscale-serve.service")
+        rex = "rex --timeout 60s -S http://server.tailnet:7297"
+        lan.wait_until_succeeds(f"{rex} ls | grep work", timeout=limit)
+        print(lan.succeed(f"{rex} whoami"))
+        # Only through Tailscale, not from the rest of the LAN.
+        lan.fail("nc -z -w 5 server 7297")
 
     with subtest("closing the lid does nothing and sleep is disabled"):
         server.succeed("busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep ignore")
