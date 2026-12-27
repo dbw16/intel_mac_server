@@ -1,5 +1,3 @@
 # Public SSH keys allowed to log in as root, one per line. Used by both the
 # server and the installer ISO. Public keys only, never private ones.
-#
-# TODO: add yours, for example:
-# ssh-ed25519 AAAA... david@laptop
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbaWq1OSs8tH8LG4+LJzOKjNH/KIR/LcWR/zsrY4Ibs david@mac->home-nix-server

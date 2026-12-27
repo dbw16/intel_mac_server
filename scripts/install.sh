@@ -38,8 +38,20 @@ echo "This erases ALL of $disk on $target, including macOS."
 read -rp "Type the disk path to continue: " answer
 [[ $answer == "$disk" ]] || die "cancelled, nothing was changed"
 
+# Copied straight to the Mac, so it never goes near Git.
+read -rsp "Tailscale auth key (hidden): " auth_key
+echo
+[[ $auth_key == tskey-auth-* ]] || die "that isn't a Tailscale auth key, nothing was changed"
+
+files=$(mktemp -d)
+trap 'rm -rf "$files"' EXIT
+# These modes are copied to the Mac too, so /etc has to be readable.
+mkdir -m 755 "$files/etc"
+(umask 077 && printf '%s\n' "$auth_key" >"$files/etc/tailscale-auth-key")
+
 # An Apple silicon Mac can't build x86 Linux, so the target does the building.
 nix run --inputs-from . nixpkgs#nixos-anywhere -- \
   --flake .#macbook \
   --target-host "$target" \
-  --build-on remote
+  --build-on remote \
+  --extra-files "$files"

@@ -15,9 +15,24 @@ A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine 
 
 You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and a USB-C Ethernet adapter for the Mac.
 
-### 1. Add your SSH key
+### 1. Set up your keys
 
-Put your public SSH key in `keys/authorized_keys` and merge it to `main`.
+1. Put your public SSH key in `keys/authorized_keys` and merge it to `main`. Then add this to `~/.ssh/config` on your laptop, so SSH and the install script use that key:
+
+   ```
+   Host macbook macbook.local macbook-installer.local
+     User root
+     IdentityFile ~/.ssh/home_nix_server
+   ```
+
+2. Add these entries to your [Tailscale policy](https://login.tailscale.com/admin/acls/file):
+
+   ```json
+   "tagOwners": { "tag:mac-intel-server": ["autogroup:admin"] },
+   "autoApprovers": { "exitNode": ["tag:mac-intel-server"] },
+   ```
+
+3. Create a [Tailscale auth key](https://login.tailscale.com/admin/settings/keys) with the tag `tag:mac-intel-server`, not reusable and not ephemeral. If you see a pre-approved option, turn it on. Never commit the key: this repo is public.
 
 ### 2. Prepare the Mac
 
@@ -39,22 +54,9 @@ After a minute or two, `ssh root@macbook-installer.local` should work from your 
 scripts/install.sh
 ```
 
-It lists the Mac's disks and asks before it erases anything. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
+It lists the Mac's disks, asks before it erases anything, and asks for the Tailscale auth key. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
 
-When it finishes, the Mac reboots into the server. Remove the USB stick.
-
-### 5. Join Tailscale
-
-```sh
-ssh root@macbook.local tailscale up --advertise-exit-node
-```
-
-Open the link it prints and log in. Then find `macbook` on the [Machines page](https://login.tailscale.com/admin/machines) and, in its menu:
-
-- **Edit exit node:** check **Allow exit node routing** and save.
-- **Disable key expiry**, or it drops off Tailscale when the key runs out.
-
-From then on, `ssh root@macbook` works from any of your Tailscale devices.
+When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node by itself, and `ssh root@macbook` works from any of your Tailscale devices.
 
 ## Day to day
 
