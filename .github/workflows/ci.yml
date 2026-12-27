@@ -27,3 +27,24 @@ jobs:
 
       - name: Check the installer evaluates
         run: nix eval --raw .#packages.x86_64-linux.installer-iso.drvPath
+
+  # GitHub doesn't let this token merge changes to workflow files, so Dependabot's
+  # updates to the actions themselves are left for you.
+  merge-dependabot:
+    needs: check
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/nix/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          # Only what CI just tested.
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR" --merge --match-head-commit "$SHA"

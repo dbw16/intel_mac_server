@@ -66,7 +66,7 @@ When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node b
 
 **Undo a change:** revert it on `main`. For an immediate fix, run `nixos-rebuild switch --rollback` on the Mac, but the next hourly run applies `main` again. If it won't boot, pick an older generation in the boot menu.
 
-**Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. The Mac reboots by itself when an update needs it, such as for a new kernel.
+**Updates:** Dependabot opens a weekly pull request for `flake.lock`, which merges itself when CI passes. That is how security fixes arrive, so look into any that fail. Its monthly pull request for GitHub Actions is yours to merge. The Mac reboots by itself when an update needs it, such as for a new kernel.
 
 **Use the exit node:** pick `intel-mac-server` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=intel-mac-server`, and `tailscale set --exit-node=` to stop.
 
