@@ -54,6 +54,30 @@ in
     };
   };
 
+  # Rex reads shortcuts from the machine a session runs on, so the laptop's own
+  # config doesn't apply here. Reloading keeps the sessions open.
+  systemd.services.rex-config = {
+    description = "Install and reload the Rex config";
+    after = [ "user@0.service" ];
+    wants = [ "user@0.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [ package ];
+    environment = {
+      HOME = "/root";
+      XDG_RUNTIME_DIR = "/run/user/0";
+    };
+    script = ''
+      mkdir -p /root/.config/rex
+      ln -sfT ${./init.lua} /root/.config/rex/init.lua
+      # 4 means Rex isn't running, so it reads the config when it starts.
+      rex --autostart=false config reload || [ $? = 4 ]
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+  };
+
   # Based on the unit in Rex's NixOS module.
   systemd.services.rex-tailscale-serve = {
     description = "Serve Rex to the tailnet";

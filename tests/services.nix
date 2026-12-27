@@ -182,6 +182,11 @@ in
         rex = "rex --timeout 60s -S http://server.tailnet:7297"
         lan.wait_until_succeeds(f"{rex} ls | grep work", timeout=limit)
         print(lan.succeed(f"{rex} whoami"))
+        # Cmd+Enter splits the pane. The test has no Mac app to press the key.
+        server.wait_for_unit("rex-config.service")
+        lan.succeed(f"{rex} keymap | grep cmd+enter")
+        lan.succeed(f"{rex} do -s work split_color")
+        lan.succeed(f"{rex} block ls | grep -c terminal.shell | grep -x 2")
         # Only through Tailscale, not from the rest of the LAN.
         lan.fail("nc -z -w 5 server 7297")
 
