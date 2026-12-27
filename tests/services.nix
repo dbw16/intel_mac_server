@@ -89,6 +89,10 @@ in
 
   testScript = ''
     import json
+    from datetime import timedelta
+
+    # Fail quickly instead of the default 15 minutes per wait.
+    limit = timedelta(minutes=2)
 
     start_all()
     server.wait_for_unit("multi-user.target")
@@ -116,10 +120,12 @@ in
         server.succeed("sysctl -n net.ipv6.conf.all.forwarding | grep -x 1")
 
     with subtest("the LAN can find it by its .local name"):
-        lan.wait_until_succeeds("getent ahostsv4 server.local")
+        # A clean exit, like a reload that arrives while avahi is starting.
+        server.succeed("systemctl kill avahi-daemon")
+        lan.wait_until_succeeds("getent ahostsv4 server.local", timeout=limit)
 
     with subtest("only SSH is reachable from the LAN"):
-        lan.wait_until_succeeds("nc -z -w 5 server 22")
+        lan.wait_until_succeeds("nc -z -w 5 server 22", timeout=limit)
         server.succeed("systemd-run nc -lk 8080")
         server.wait_for_open_port(8080)
         lan.fail("nc -z -w 5 server 8080")
@@ -147,10 +153,10 @@ in
         rex = "rex --timeout 60s -S ssh://root@server"
         lan.succeed(f"{rex} new work")
         # Anything typed before the prompt is up gets lost.
-        lan.wait_until_succeeds(f"{rex} capture -s work | grep ➜")
+        lan.wait_until_succeeds(f"{rex} capture -s work | grep ➜", timeout=limit)
         lan.succeed(f"{rex} send -s work 'echo zsh=$ZSH_VERSION theme=$ZSH_THEME; command -v git'")
         lan.succeed(f"{rex} send-key -s work enter")
-        lan.wait_until_succeeds(f"{rex} capture -s work | grep ^/run/")
+        lan.wait_until_succeeds(f"{rex} capture -s work | grep ^/run/", timeout=limit)
         screen = lan.succeed(f"{rex} capture -s work --trim --unwrap")
         print(screen)
         assert "theme=robbyrussell" in screen, "not in zsh with Oh My Zsh"
