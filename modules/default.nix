@@ -4,7 +4,7 @@
     ./base.nix
     ./laptop.nix
     ./mdns.nix
-    ./rex.nix
+    ./rex
     ./ssh.nix
     ./tailscale.nix
     ./zsh.nix
