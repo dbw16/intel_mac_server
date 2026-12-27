@@ -1,6 +1,5 @@
 {
   imports = [
-    ./adguard.nix
     ./auto-upgrade.nix
     ./base.nix
     ./laptop.nix
