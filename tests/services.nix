@@ -32,6 +32,9 @@ in
         ${pkgs.tailscale}/bin/tailscale serve --bg --http=7297 unix:/run/user/0/rex/tailscale-serve.sock
       '';
 
+      # Stands in for an upgrade that changes Rex.
+      specialisation.new-rex.configuration.systemd.user.services.rex.environment.UPGRADED = "1";
+
       environment.systemPackages = [ pkgs.netcat ];
       virtualisation.memorySize = 2048;
     };
@@ -186,6 +189,17 @@ in
         lan.succeed(f"{rex} block ls | grep -c terminal.shell | grep -x 2")
         # Only through Tailscale, not from the rest of the LAN.
         lan.fail("nc -z -w 5 server 7297")
+
+    with subtest("an upgrade that changes Rex restarts it"):
+        show_pid = "systemctl --user -M root@ show -P MainPID rex"
+        old_pid = server.succeed(show_pid).strip()
+        server.succeed("/run/current-system/specialisation/new-rex/bin/switch-to-configuration test")
+        server.wait_for_unit("rex.service", "root")
+        new_pid = server.succeed(show_pid).strip()
+        assert new_pid not in ["0", old_pid], "still running the old Rex"
+        server.succeed(f"tr '\\0' '\\n' < /proc/{new_pid}/environ | grep -x UPGRADED=1")
+        # Still reachable from the tailnet afterwards.
+        lan.wait_until_succeeds(f"{rex} ls", timeout=limit)
 
     with subtest("closing the lid does nothing and sleep is disabled"):
         server.succeed("busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep ignore")

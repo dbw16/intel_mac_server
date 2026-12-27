@@ -28,10 +28,6 @@ in
     wantedBy = [ "default.target" ];
     unitConfig.ConditionUser = "root";
 
-    # A restart ends every session, so an upgrade leaves the old version running
-    # until you run `systemctl --user restart rex` or reboot.
-    restartIfChanged = false;
-
     # Programs started in Rex need the normal PATH, not the minimal service one.
     enableDefaultPath = false;
     environment = {

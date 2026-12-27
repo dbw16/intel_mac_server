@@ -8,8 +8,8 @@
     dates = "hourly";
     randomizedDelaySec = "5min";
 
-    # A new kernel is installed but only used after you reboot. Left manual so a
-    # bad one can't take the machine down while nobody is near it.
-    allowReboot = false;
+    # Reboot when the update has a new kernel, kernel modules or initrd, because
+    # those only take effect on boot. Anything else is applied without one.
+    allowReboot = true;
   };
 }
