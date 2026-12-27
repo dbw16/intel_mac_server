@@ -1,6 +1,3 @@
-# The host's private key, made by scripts/generate-host-key.sh. Never commit it.
-/host-key/
-
 # Nix build output
 /result
 /result-*

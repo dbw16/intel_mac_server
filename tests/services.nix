@@ -4,21 +4,11 @@
   name = "services";
 
   nodes.server =
+    { lib, pkgs, ... }:
     {
-      sops-nix,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
-      imports = [
-        sops-nix.nixosModules.sops
-        ../modules
-      ];
+      imports = [ ../modules ];
 
-      # The VM has neither the real host key nor internet access.
-      sops.secrets = lib.mkForce { };
-      services.tailscale.authKeyFile = lib.mkForce null;
+      # The VM has no internet access.
       system.autoUpgrade.enable = lib.mkForce false;
 
       environment.systemPackages = [ pkgs.netcat ];
@@ -26,6 +16,10 @@
     };
 
   nodes.lan = { pkgs, ... }: {
+    services.avahi = {
+      enable = true;
+      nssmdns4 = true;
+    };
     environment.systemPackages = [ pkgs.netcat ];
   };
 
@@ -39,9 +33,13 @@
         server.wait_for_unit("tailscaled.service")
         server.wait_for_open_port(22)
 
-    with subtest("traffic can be forwarded, as an exit node needs"):
+    with subtest("set up as an exit node"):
+        server.wait_until_succeeds("tailscale debug prefs | grep -F 0.0.0.0/0")
         server.succeed("sysctl -n net.ipv4.conf.all.forwarding | grep -x 1")
         server.succeed("sysctl -n net.ipv6.conf.all.forwarding | grep -x 1")
+
+    with subtest("the LAN can find it by its .local name"):
+        lan.wait_until_succeeds("getent ahostsv4 server.local")
 
     with subtest("only SSH is reachable from the LAN"):
         lan.wait_until_succeeds("nc -z -w 5 server 22")

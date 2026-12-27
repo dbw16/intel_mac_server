@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Install NixOS on a Mac that has booted the installer ISO. WIPES ITS DISK.
-# Run from `nix develop`.
 #
 # Usage: scripts/install.sh [root@host]
 set -euo pipefail
@@ -15,10 +14,6 @@ die() {
 
 grep -qE '^(ssh-|ecdsa-|sk-)' keys/authorized_keys ||
   die "keys/authorized_keys is empty, so you would be locked out"
-[[ -f host-key/etc/ssh/ssh_host_ed25519_key ]] ||
-  die "no host key yet, run scripts/generate-host-key.sh first"
-git ls-files --error-unmatch secrets/macbook.yaml >/dev/null 2>&1 ||
-  echo "warning: secrets/macbook.yaml is not in Git, so the Mac won't join Tailscale by itself" >&2
 
 disk=$(nix eval --raw .#nixosConfigurations.macbook.config.disko.devices.disk.main.device)
 
@@ -44,8 +39,7 @@ read -rp "Type the disk path to continue: " answer
 [[ $answer == "$disk" ]] || die "cancelled, nothing was changed"
 
 # An Apple silicon Mac can't build x86 Linux, so the target does the building.
-nixos-anywhere \
+nix run --inputs-from . nixpkgs#nixos-anywhere -- \
   --flake .#macbook \
   --target-host "$target" \
-  --build-on remote \
-  --extra-files host-key
+  --build-on remote
