@@ -20,7 +20,7 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 1. Put your public SSH key in `keys/authorized_keys` and merge it to `main`. Then add this to `~/.ssh/config` on your laptop, so SSH and the install script use that key:
 
    ```
-   Host macbook macbook.local macbook-installer.local
+   Host intel-mac-server intel-mac-server.local macbook-installer.local
      User root
      IdentityFile ~/.ssh/home_nix_server
    ```
@@ -56,7 +56,7 @@ scripts/install.sh
 
 It lists the Mac's disks, asks before it erases anything, and asks for the Tailscale auth key. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
 
-When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node by itself, and `ssh root@macbook` works from any of your Tailscale devices.
+When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node by itself, and `ssh root@intel-mac-server` works from any of your Tailscale devices.
 
 ## Day to day
 
@@ -68,4 +68,4 @@ When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node b
 
 **Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
 
-**Use the exit node:** pick `macbook` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=macbook`, and `tailscale set --exit-node=` to stop.
+**Use the exit node:** pick `intel-mac-server` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=intel-mac-server`, and `tailscale set --exit-node=` to stop.
