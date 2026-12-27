@@ -1,6 +1,6 @@
 # intel_mac_server
 
-An Intel MacBook running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
+A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
 
 | Path | What it is |
 | --- | --- |
@@ -43,9 +43,9 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 
 ### 2. Prepare the Mac
 
-**Installing erases macOS.** Copy off anything you want first.
+Installing erases everything on it, so copy off any files worth keeping.
 
-Macs from about 2018 to 2020 have a T2 chip, which blocks other systems by default. Change this *before* wiping macOS: hold Cmd-R at startup, open Utilities > Startup Security Utility, then choose **No Security** and **Allow booting from external or removable media**. See also [T2 Macs](#t2-macs).
+It needs power, Ethernet and the USB stick at once, but only has two USB-C ports. Use a hub, or charge it fully and install on battery.
 
 ### 3. Boot the installer
 
@@ -61,7 +61,7 @@ After a minute or two, `ssh root@macbook-installer.local` should work from your 
 scripts/install.sh
 ```
 
-It lists the Mac's disks and asks before it erases anything. If the disk name is wrong, fix it in `hosts/macbook/disk.nix`. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
+It lists the Mac's disks and asks before it erases anything. If the `.local` name doesn't resolve, pass the address: `scripts/install.sh root@192.168.1.50`.
 
 When it finishes, the Mac reboots into the server. Remove the USB stick, then try `ssh root@macbook` over Tailscale.
 
@@ -76,7 +76,3 @@ When it finishes, the Mac reboots into the server. Remove the USB stick, then tr
 **Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
 
 **Use the exit node:** pick `macbook` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=macbook`, and `tailscale set --exit-node=` to stop.
-
-## T2 Macs
-
-The standard NixOS kernel doesn't support the T2's built-in keyboard and trackpad, so use a USB keyboard if you need the console. If you want them working, add [nixos-hardware](https://github.com/NixOS/nixos-hardware) as a flake input and import its `apple-t2` module in `hosts/macbook/hardware.nix`. That swaps in a patched kernel, which takes a long time to compile unless you also set up a binary cache for it.

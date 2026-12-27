@@ -29,8 +29,14 @@ remote() {
 
 echo "Disks on $target:"
 remote lsblk -d -o NAME,SIZE,MODEL,TRAN
+echo
+echo "Their permanent names:"
+remote "find /dev/disk/by-id -name 'ata-*' -o -name 'nvme-*' | grep -v -- '-part' | sort" || true
+echo
 remote test -b "$disk" ||
   die "$disk doesn't exist on $target, fix the device in hosts/macbook/disk.nix"
+[[ $(remote lsblk -dno TRAN "$disk") != usb ]] ||
+  die "$disk is a USB disk, probably the installer itself, fix the device in hosts/macbook/disk.nix"
 
 echo
 echo "This erases ALL of $disk on $target, including macOS."

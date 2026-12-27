@@ -3,8 +3,8 @@
   disko.devices.disk.main = {
     type = "disk";
 
-    # NVMe Macs (roughly 2016 on) use /dev/nvme0n1. Older SATA/AHCI ones usually
-    # show up as /dev/sda. scripts/install.sh lists the disks before it wipes one.
+    # The internal NVMe SSD. scripts/install.sh lists the disks and asks before it
+    # wipes this one.
     device = "/dev/nvme0n1";
 
     content = {
