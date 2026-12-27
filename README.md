@@ -1,6 +1,6 @@
 # intel_mac_server
 
-An Intel MacBook running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
+A 2017 Intel MacBook running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
 
 | Path | What it is |
 | --- | --- |
@@ -14,7 +14,7 @@ An Intel MacBook running as a headless home server. The whole machine is defined
 
 ## First install
 
-You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and a USB-C Ethernet adapter for the Mac. Run the commands from `nix develop`, which provides all the tools.
+You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and an Ethernet adapter for the Mac. Run the commands from `nix develop`, which provides all the tools.
 
 ### 1. Fill in the placeholders
 
@@ -43,9 +43,19 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 
 ### 2. Prepare the Mac
 
-**Installing erases macOS.** Copy off anything you want first.
+The Mac is a 2017 model, so it has no T2 chip and starts from USB without any security changes. You don't need the macOS password.
 
-Macs from about 2018 to 2020 have a T2 chip, which blocks other systems by default. Change this *before* wiping macOS: hold Cmd-R at startup, open Utilities > Startup Security Utility, then choose **No Security** and **Allow booting from external or removable media**. See also [T2 Macs](#t2-macs).
+**Check for a firmware password first.** Hold Option while turning the Mac on. If you see a list of disks, you're fine. If you see a padlock and a password box, whoever set that password has to enter it. If it's lost, [Apple can remove it](https://support.apple.com/102384), but wants the original receipt.
+
+**Installing erases macOS and every file on the Mac.** Copy off anything worth keeping first.
+
+What you need depends on which 2017 model it is:
+
+| Model | Ports | Disk in `hosts/macbook/disk.nix` |
+| --- | --- | --- |
+| MacBook Pro | USB-C | `/dev/nvme0n1` (already set) |
+| MacBook (12-inch) | One USB-C port, so use a hub that has power, Ethernet and USB | `/dev/nvme0n1` (already set) |
+| MacBook Air | USB-A, so use a USB-A Ethernet adapter | Needs changing: use the internal SSD's `/dev/disk/by-id/ata-...` path, which `scripts/install.sh` lists |
 
 ### 3. Boot the installer
 
@@ -76,7 +86,3 @@ When it finishes, the Mac reboots into the server. Remove the USB stick, then tr
 **Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
 
 **Use the exit node:** pick `macbook` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=macbook`, and `tailscale set --exit-node=` to stop.
-
-## T2 Macs
-
-The standard NixOS kernel doesn't support the T2's built-in keyboard and trackpad, so use a USB keyboard if you need the console. If you want them working, add [nixos-hardware](https://github.com/NixOS/nixos-hardware) as a flake input and import its `apple-t2` module in `hosts/macbook/hardware.nix`. That swaps in a patched kernel, which takes a long time to compile unless you also set up a binary cache for it.

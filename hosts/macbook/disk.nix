@@ -3,8 +3,10 @@
   disko.devices.disk.main = {
     type = "disk";
 
-    # NVMe Macs (roughly 2016 on) use /dev/nvme0n1. Older SATA/AHCI ones usually
-    # show up as /dev/sda. scripts/install.sh lists the disks before it wipes one.
+    # Right for a 2017 MacBook Pro or 12-inch MacBook. A 2017 MacBook Air has a
+    # SATA-style SSD instead: use its /dev/disk/by-id/ata-... path, because
+    # /dev/sda could just as easily be the installer USB stick.
+    # scripts/install.sh lists the disks and their paths before it wipes one.
     device = "/dev/nvme0n1";
 
     content = {

@@ -1,5 +1,5 @@
 {
-  description = "Intel MacBook home server, defined end to end in NixOS";
+  description = "2017 Intel MacBook home server, defined end to end in NixOS";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
