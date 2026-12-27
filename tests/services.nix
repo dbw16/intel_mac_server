@@ -31,13 +31,18 @@ in
       virtualisation.memorySize = 2048;
     };
 
-  nodes.lan = { pkgs, ... }: {
-    services.avahi = {
-      enable = true;
-      nssmdns4 = true;
+  nodes.lan =
+    { pkgs, rex, ... }:
+    {
+      services.avahi = {
+        enable = true;
+        nssmdns4 = true;
+      };
+      environment.systemPackages = [
+        pkgs.netcat
+        rex.packages.${pkgs.stdenv.hostPlatform.system}.rex
+      ];
     };
-    environment.systemPackages = [ pkgs.netcat ];
-  };
 
   nodes.headscale = {
     services.headscale = {
@@ -129,6 +134,29 @@ in
             assert expected in shell, f"{expected} missing"
         assert "configuration function" not in shell, "zsh asked setup questions"
         server.succeed("infocmp xterm-ghostty")
+
+    with subtest("Rex starts at boot and is reachable over SSH"):
+        # Nobody has logged in, so only lingering can have started it.
+        server.wait_for_unit("rex.service", "root")
+
+        lan.succeed('mkdir -p -m 700 /root/.ssh && ssh-keygen -q -t ed25519 -N "" -f /root/.ssh/id_ed25519')
+        lan.succeed("ssh-keyscan server > /root/.ssh/known_hosts")
+        key = lan.succeed("cat /root/.ssh/id_ed25519.pub").strip()
+        server.succeed(f"mkdir -p -m 700 /root/.ssh && echo '{key}' >> /root/.ssh/authorized_keys")
+
+        rex = "rex --timeout 60s -S ssh://root@server"
+        lan.succeed(f"{rex} new work")
+        # Anything typed before the prompt is up gets lost.
+        lan.wait_until_succeeds(f"{rex} capture -s work | grep ➜")
+        lan.succeed(f"{rex} send -s work 'echo zsh=$ZSH_VERSION theme=$ZSH_THEME; command -v git'")
+        lan.succeed(f"{rex} send-key -s work enter")
+        lan.wait_until_succeeds(f"{rex} capture -s work | grep ^/run/")
+        screen = lan.succeed(f"{rex} capture -s work --trim --unwrap")
+        print(screen)
+        assert "theme=robbyrussell" in screen, "not in zsh with Oh My Zsh"
+        assert "/run/current-system/sw/bin/git" in screen, "PATH is wrong"
+        # The session is in the boot-time server, not one that SSH started.
+        server.succeed("systemctl --user -M root@ show -P MainPID rex | grep -x $(pgrep -f 'rex server run')")
 
     with subtest("closing the lid does nothing and sleep is disabled"):
         server.succeed("busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep ignore")

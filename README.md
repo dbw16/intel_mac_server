@@ -6,7 +6,7 @@ A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine 
 | --- | --- |
 | `flake.nix` | Entry point: the server, the installer ISO and tests |
 | `hosts/macbook/` | This Mac only: hostname, disk layout, hardware, boot loader |
-| `modules/` | What the server does: SSH, Tailscale exit node, `.local` name, lid behaviour, Oh My Zsh, auto-upgrade |
+| `modules/` | What the server does: SSH, Tailscale exit node, `.local` name, lid behaviour, Oh My Zsh, Rex, auto-upgrade |
 | `installer/iso.nix` | Installer that accepts your SSH key, so nothing is typed on the Mac |
 | `keys/authorized_keys` | Public SSH keys that can log in as root |
 | `tests/services.nix` | VM test of the services, run by CI |
@@ -69,3 +69,5 @@ When the Mac reboots, unplug the USB stick. It joins Tailscale as an exit node b
 **Updates:** Dependabot opens a weekly pull request for `flake.lock`. That is how security fixes arrive, so merge them. New kernels only take effect after you run `reboot`.
 
 **Use the exit node:** pick `intel-mac-server` under Exit Nodes in the Tailscale app on your phone or laptop, and all of that device's internet traffic goes out through the Mac's connection. From a terminal, run `tailscale set --exit-node=intel-mac-server`, and `tailscale set --exit-node=` to stop.
+
+**Use Rex:** run `rex hosts add intel-mac-server ssh://root@intel-mac-server` once on your laptop. The server starts at boot and connects over SSH, so there is no key to renew. Upgrades leave it running the old version, because a restart ends its sessions. Run `systemctl --user restart rex` on the Mac when you want the new one.
