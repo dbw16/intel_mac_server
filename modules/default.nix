@@ -6,5 +6,6 @@
     ./mdns.nix
     ./ssh.nix
     ./tailscale.nix
+    ./zsh.nix
   ];
 }

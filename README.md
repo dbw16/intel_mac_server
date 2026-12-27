@@ -6,7 +6,7 @@ A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine 
 | --- | --- |
 | `flake.nix` | Entry point: the server, the installer ISO and tests |
 | `hosts/macbook/` | This Mac only: hostname, disk layout, hardware, boot loader |
-| `modules/` | What the server does: SSH, Tailscale exit node, `.local` name, lid behaviour, auto-upgrade |
+| `modules/` | What the server does: SSH, Tailscale exit node, `.local` name, lid behaviour, Oh My Zsh, auto-upgrade |
 | `installer/iso.nix` | Installer that accepts your SSH key, so nothing is typed on the Mac |
 | `keys/authorized_keys` | Public SSH keys that can log in as root |
 | `tests/services.nix` | VM test of the services, run by CI |

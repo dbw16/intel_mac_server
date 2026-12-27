@@ -119,6 +119,17 @@ in
         server.wait_for_open_port(8080)
         lan.fail("nc -z -w 5 server 8080")
 
+    with subtest("root gets zsh with Oh My Zsh and no setup questions"):
+        server.succeed("getent passwd root | grep -E '/zsh$'")
+        # Typed into a real login shell, because zsh only asks when interactive.
+        server.succeed("""printf '%s\\n' 'print -r -- theme=$ZSH_THEME prompt=$RPROMPT' 'alias gst' 'whence -w _zsh_autosuggest_start' exit > /tmp/typed""")
+        shell = server.succeed("TERM=xterm-ghostty script -qec 'zsh -li' /dev/null < /tmp/typed")
+        print(shell)
+        for expected in ["theme=robbyrussell", "prompt=%F{red}%m%f", "git status", "_zsh_autosuggest_start: function"]:
+            assert expected in shell, f"{expected} missing"
+        assert "configuration function" not in shell, "zsh asked setup questions"
+        server.succeed("infocmp xterm-ghostty")
+
     with subtest("closing the lid does nothing and sleep is disabled"):
         server.succeed("busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch | grep ignore")
         server.fail("systemctl start suspend.target")
