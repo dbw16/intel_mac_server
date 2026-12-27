@@ -1,0 +1,38 @@
+# An Apple silicon Mac can't build an x86 Linux ISO, so build it here and attach it
+# to a release. Workflow artifacts would eat the storage quota for private repos.
+name: Installer ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check there is an SSH key to bake in
+        run: |
+          if ! grep -qE '^(ssh-|ecdsa-|sk-)' keys/authorized_keys; then
+            echo "::error file=keys/authorized_keys::Add your public SSH key first, or you can't log in to the installer."
+            exit 1
+          fi
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Build
+        run: nix build --print-build-logs .#installer-iso
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: installer-${{ github.run_number }}
+        run: |
+          gh release create "$TAG" result/iso/*.iso \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Installer ISO $GITHUB_RUN_NUMBER" \
+            --notes "NixOS installer built from $GITHUB_SHA."

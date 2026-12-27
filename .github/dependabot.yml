@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Security fixes for the server arrive as flake.lock updates, so merge these.
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      flake-inputs:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

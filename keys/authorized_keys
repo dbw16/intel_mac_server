@@ -1,0 +1,5 @@
+# Public SSH keys allowed to log in as root, one per line. Used by both the
+# server and the installer ISO. Public keys only, never private ones.
+#
+# TODO: add yours, for example:
+# ssh-ed25519 AAAA... david@laptop
