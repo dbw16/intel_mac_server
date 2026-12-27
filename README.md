@@ -1,6 +1,6 @@
 # intel_mac_server
 
-A 2017 Intel MacBook running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
+A 13-inch 2017 MacBook Pro running as a headless home server. The whole machine is defined here in NixOS: change the repo, merge to `main`, and the Mac applies it within about an hour.
 
 | Path | What it is |
 | --- | --- |
@@ -14,7 +14,7 @@ A 2017 Intel MacBook running as a headless home server. The whole machine is def
 
 ## First install
 
-You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and an Ethernet adapter for the Mac. Run the commands from `nix develop`, which provides all the tools.
+You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, a USB stick, and a USB-C Ethernet adapter for the Mac. Run the commands from `nix develop`, which provides all the tools.
 
 ### 1. Fill in the placeholders
 
@@ -43,19 +43,13 @@ You need [Nix](https://nixos.org/download/) with flakes enabled on your laptop, 
 
 ### 2. Prepare the Mac
 
-The Mac is a 2017 model, so it has no T2 chip and starts from USB without any security changes. You don't need the macOS password.
+The Mac is a 13-inch 2017 MacBook Pro with two USB-C ports (`MacBookPro14,1`). It has no T2 chip, so it starts from USB without any security changes. You don't need the macOS password.
 
 **Check for a firmware password first.** Hold Option while turning the Mac on. If you see a list of disks, you're fine. If you see a padlock and a password box, whoever set that password has to enter it. If it's lost, [Apple can remove it](https://support.apple.com/102384), but wants the original receipt.
 
 **Installing erases macOS and every file on the Mac.** Copy off anything worth keeping first.
 
-What you need depends on which 2017 model it is:
-
-| Model | Ports | Disk in `hosts/macbook/disk.nix` |
-| --- | --- | --- |
-| MacBook Pro | USB-C | `/dev/nvme0n1` (already set) |
-| MacBook (12-inch) | One USB-C port, so use a hub that has power, Ethernet and USB | `/dev/nvme0n1` (already set) |
-| MacBook Air | USB-A, so use a USB-A Ethernet adapter | Needs changing: use the internal SSD's `/dev/disk/by-id/ata-...` path, which `scripts/install.sh` lists |
+It has two USB-C ports, but installing needs three things plugged in: power, Ethernet and the USB stick. Use a USB-C hub, or charge the Mac fully and install on battery. Afterwards, power and Ethernet fill both ports.
 
 ### 3. Boot the installer
 
